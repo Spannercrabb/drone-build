@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DIY 3D Printed Drone Build Guide — Dom + Manaia Project</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --card: #141b2d;
+    --card-alt: #1a2440;
+    --accent: #00e5ff;
+    --accent2: #7c4dff;
+    --accent3: #00e676;
+    --accent4: #ff6e40;
+    --warn: #ffd740;
+    --text: #e8eaed;
+    --text-dim: #7a8ba0;
+    --border: #1e2d45;
+    --glow: rgba(0,229,255,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0a0e1a 0%, #141b2d 30%, #1a1040 60%, #0d2040 100%);
+    padding: 60px 24px 48px;
+    text-align: center;
+    border-bottom: 3px solid var(--accent);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 60% 40%, rgba(0,229,255,0.06) 0%, transparent 50%),
+                radial-gradient(circle at 30% 70%, rgba(124,77,255,0.04) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero .hero-icon { font-size: 4em; margin-bottom: 12px; }
+  .hero h1 { font-size: 2.6em; font-weight: 800; letter-spacing: -1px; }
+  .hero h1 span { color: var(--accent); }
+  .hero .subtitle { color: var(--accent); font-size: 1.1em; margin-top: 8px; }
+  .hero .meta { color: var(--text-dim); margin-top: 12px; font-size: 0.9em; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 32px;
+  }
+  .stat {
+    text-align: center;
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 12px;
+    padding: 16px 24px;
+    min-width: 120px;
+  }
+  .stat .val { font-size: 1.6em; font-weight: 800; color: var(--accent); }
+  .stat .val.green { color: var(--accent3); }
+  .stat .val.purple { color: var(--accent2); }
+  .stat .val.orange { color: var(--accent4); }
+  .stat .lbl { color: var(--text-dim); font-size: 0.75em; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; }
+
+  /* CONTAINER */
+  .container { max-width: 960px; margin: 0 auto; padding: 24px 16px; }
+
+  /* NAV */
+  .nav {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    position: sticky;
+    top: 8px;
+    z-index: 100;
+  }
+  .nav h3 { color: var(--accent); margin-bottom: 10px; font-size: 0.8em; text-transform: uppercase; letter-spacing: 1.5px; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-links a {
+    background: var(--card-alt);
+    color: var(--text);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.85em;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+  /* SECTIONS */
+  .section { margin-bottom: 40px; }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px; padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .section-header h2 { font-size: 1.5em; font-weight: 700; }
+  .section-header .emoji { font-size: 1.3em; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+  .card h3 { font-size: 1.15em; margin-bottom: 12px; }
+  .card h4 { color: var(--accent); margin: 16px 0 8px; font-size: 1em; }
+  .card p, .card li { color: var(--text-dim); font-size: 0.92em; }
+  .card ul { list-style: none; padding: 0; }
+  .card ul li { padding: 4px 0 4px 20px; position: relative; }
+  .card ul li::before { content: ">"; position: absolute; left: 0; color: var(--accent); font-weight: bold; }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.9em; }
+  th {
+    background: var(--card-alt);
+    color: var(--accent);
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--text-dim); }
+  tr:hover td { background: rgba(0,229,255,0.03); }
+  th:first-child { border-radius: 8px 0 0 0; }
+  th:last-child { border-radius: 0 8px 0 0; }
+  td a { color: var(--accent); text-decoration: none; border-bottom: 1px dashed rgba(0,229,255,0.3); }
+  td a:hover { border-bottom-color: var(--accent); }
+
+  /* PRICE */
+  .price { color: var(--accent3); font-weight: 700; white-space: nowrap; }
+  .price-warn { color: var(--warn); font-weight: 600; }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.7em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: 6px;
+  }
+  .badge-pick { background: rgba(0,229,255,0.15); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+  .badge-budget { background: rgba(0,230,118,0.15); color: var(--accent3); border: 1px solid rgba(0,230,118,0.3); }
+  .badge-alt { background: rgba(122,139,160,0.15); color: var(--text-dim); border: 1px solid rgba(122,139,160,0.3); }
+  .badge-warn { background: rgba(255,215,64,0.15); color: var(--warn); border: 1px solid rgba(255,215,64,0.3); }
+  .badge-premium { background: rgba(124,77,255,0.15); color: var(--accent2); border: 1px solid rgba(124,77,255,0.3); }
+  .badge-best { background: rgba(0,229,255,0.15); color: var(--accent); border: 1px solid rgba(0,229,255,0.3); }
+
+  /* INFO BOXES */
+  .info-box {
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 12px 0;
+    font-size: 0.9em;
+    color: var(--text-dim);
+  }
+  .info-box.warn {
+    background: rgba(255,215,64,0.05);
+    border-color: rgba(255,215,64,0.2);
+  }
+  .info-box.success {
+    background: rgba(0,230,118,0.05);
+    border-color: rgba(0,230,118,0.2);
+  }
+  .info-box.danger {
+    background: rgba(255,82,82,0.06);
+    border-color: rgba(255,82,82,0.25);
+  }
+
+  /* BUILD TIER CARDS */
+  .tier-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin: 16px 0; }
+  .tier-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    position: relative;
+  }
+  .tier-card.recommended { border: 2px solid var(--accent); }
+  .tier-card.recommended::after {
+    content: 'SWEET SPOT';
+    position: absolute; top: -10px; right: 16px;
+    background: var(--accent); color: var(--bg);
+    padding: 2px 10px; border-radius: 8px;
+    font-size: 0.7em; font-weight: 800; letter-spacing: 0.5px;
+  }
+  .tier-card h3 { color: var(--accent); margin-bottom: 4px; }
+  .tier-card .tier-price { font-size: 2em; font-weight: 800; color: var(--accent3); margin: 8px 0; }
+  .tier-card .tier-desc { color: var(--text-dim); font-size: 0.85em; margin-bottom: 12px; }
+  .tier-card ul { list-style: none; padding: 0; }
+  .tier-card ul li {
+    padding: 6px 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.88em;
+    border-bottom: 1px solid rgba(30,45,69,0.5);
+  }
+  .tier-card ul li:last-child { border-bottom: none; }
+  .tier-card ul li .item-price { color: var(--accent3); font-weight: 600; white-space: nowrap; }
+  .tier-total {
+    border-top: 2px solid var(--border);
+    margin-top: 12px; padding-top: 12px;
+    display: flex; justify-content: space-between;
+    font-weight: 700; font-size: 1.1em;
+  }
+  .tier-total .item-price { color: var(--accent); font-size: 1.2em; }
+
+  /* COLLAPSIBLE */
+  details { margin-bottom: 12px; }
+  details summary {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.95em;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: '+'; color: var(--accent); font-size: 1.2em; font-weight: 700; }
+  details[open] summary::after { content: '\2212'; }
+  details[open] summary { border-radius: 8px 8px 0 0; border-bottom: 1px solid var(--border); }
+  details .detail-content {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    padding: 16px;
+  }
+
+  /* COMPARISON TABLE */
+  .compare-table { overflow-x: auto; margin: 16px 0; }
+  .compare-table table { min-width: 700px; }
+  .compare-table td:first-child, .compare-table th:first-child {
+    position: sticky;
+    left: 0;
+    background: var(--card-alt);
+    z-index: 1;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* SAFETY */
+  .safety-rule {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(30,45,69,0.4);
+  }
+  .safety-rule:last-child { border-bottom: none; }
+  .safety-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1em;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 32px 16px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+    color: var(--text-dim);
+    font-size: 0.82em;
+  }
+  .footer a { color: var(--accent); text-decoration: none; }
+
+  /* RESPONSIVE */
+  td, th, p, li, .info-box { word-break: break-word; overflow-wrap: break-word; }
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.8em; }
+    .hero .hero-icon { font-size: 3em; }
+    .nav-links { flex-direction: column; }
+    .nav { position: static; }
+    table { font-size: 0.82em; min-width: 0; }
+    th, td { padding: 8px 8px; }
+    .stats-bar { gap: 12px; }
+    .stat { min-width: 100px; padding: 12px 16px; }
+    .stat .val { font-size: 1.3em; }
+    .container { padding: 16px 10px; }
+    .section-header h2 { font-size: 1.2em; }
+    .tier-card .tier-price { font-size: 1.5em; }
+    .tier-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-icon">&#9992;&#65039;</div>
+  <h1>DIY <span>3D Printed Drone</span> Build Guide</h1>
+  <div class="subtitle">Complete "Walk In With Nothing, Walk Out Flying" Packages</div>
+  <div class="meta">Dom + Manaia Project &mdash; March 2026</div>
+  <div class="meta">All prices AUD from Australian retailers. Every tier is a complete shopping list.</div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="val green">3 Tiers</div>
+      <div class="lbl">Build Options</div>
+    </div>
+    <div class="stat">
+      <div class="val">$1,446</div>
+      <div class="lbl">Low Tier</div>
+    </div>
+    <div class="stat">
+      <div class="val purple">$2,498</div>
+      <div class="lbl">Medium Tier</div>
+    </div>
+    <div class="stat">
+      <div class="val orange">$3,650+</div>
+      <div class="lbl">High Tier</div>
+    </div>
+    <div class="stat">
+      <div class="val green">100% Open</div>
+      <div class="lbl">Source Frames</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container">
+
+<!-- NAV -->
+<div class="nav">
+  <h3>Jump To</h3>
+  <div class="nav-links">
+    <a href="#tiers">Build Tiers</a>
+    <a href="#tier-compare">Tier Comparison</a>
+    <a href="#opensource">Open Source Frames</a>
+    <a href="#printing">3D Printing Guide</a>
+    <a href="#lipo">LiPo Safety</a>
+    <a href="#software">Software &amp; Sims</a>
+    <a href="#retailers">Aussie Retailers</a>
+    <a href="#learning">Learning Resources</a>
+    <a href="#recs">Recommendations</a>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- BUILD TIERS -->
+<!-- ============================== -->
+<div class="section" id="tiers">
+  <div class="section-header">
+    <span class="emoji">&#128176;</span>
+    <h2>Complete Build Tiers</h2>
+  </div>
+
+  <div class="card">
+    <p>Every tier below is a <strong style="color:var(--text)">complete shopping list</strong> &mdash; 3D printer, filament, drone parts, radio, goggles, batteries, charger, tools, safety gear. Buy the list, build the drone, fly it. Nothing missing.</p>
+    <p style="margin-top:8px">Prices current as of March 2026, all AUD, from Australian retailers.</p>
+  </div>
+
+  <!-- TIER OVERVIEW CARDS -->
+  <div class="tier-grid">
+    <div class="tier-card">
+      <h3>Low Tier</h3>
+      <div class="tier-price">~$1,446</div>
+      <div class="tier-desc">Get in the air without breaking the bank. Analog video, printed PETG frame, basic ELRS radio. Perfect for learning.</div>
+      <ul>
+        <li><span>3D Printer</span><span class="item-price">$319</span></li>
+        <li><span>Filament</span><span class="item-price">$80</span></li>
+        <li><span>Drone Parts</span><span class="item-price">$395</span></li>
+        <li><span>Support Gear</span><span class="item-price">$357</span></li>
+        <li><span>Tools &amp; Soldering</span><span class="item-price">$295</span></li>
+      </ul>
+      <div class="tier-total">
+        <span>Grand Total</span>
+        <span class="item-price">~$1,446</span>
+      </div>
+    </div>
+
+    <div class="tier-card recommended">
+      <h3>Medium Tier</h3>
+      <div class="tier-price">~$2,498</div>
+      <div class="tier-desc">Solid reliability. Enclosed printer for CF materials. Digital HD video (Walksnail 1080p). Radio you won't outgrow.</div>
+      <ul>
+        <li><span>3D Printer + Accessories</span><span class="item-price">$673</span></li>
+        <li><span>Filament</span><span class="item-price">$104</span></li>
+        <li><span>Drone Parts</span><span class="item-price">$651</span></li>
+        <li><span>Support Gear</span><span class="item-price">$775</span></li>
+        <li><span>Tools &amp; Soldering</span><span class="item-price">$295</span></li>
+      </ul>
+      <div class="tier-total">
+        <span>Grand Total</span>
+        <span class="item-price">~$2,498</span>
+      </div>
+    </div>
+
+    <div class="tier-card">
+      <h3>High Tier (DJI)</h3>
+      <div class="tier-price">~$3,759&ndash;4,039</div>
+      <div class="tier-desc">Premium everything. Best digital FPV. CF-Nylon frames. Radio you could fly professionally with.</div>
+      <ul>
+        <li><span>3D Printer + Accessories</span><span class="item-price">$850</span></li>
+        <li><span>Filament</span><span class="item-price">$194</span></li>
+        <li><span>Drone Parts</span><span class="item-price">$930</span></li>
+        <li><span>Support Gear</span><span class="item-price">$1,490&ndash;1,770</span></li>
+        <li><span>Tools &amp; Soldering</span><span class="item-price">$295</span></li>
+      </ul>
+      <div class="tier-total">
+        <span>Grand Total</span>
+        <span class="item-price">~$3,759&ndash;4,039</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOW TIER DETAIL -->
+  <div class="card" id="low-tier">
+    <h3>&#128994; Low Tier &mdash; ~$1,446 AUD all-in</h3>
+    <p style="margin-bottom:16px"><em>Get in the air without breaking the bank. Analog video, printed PETG frame, basic ELRS radio. Perfect for learning.</em></p>
+
+    <h4>A. 3D Printer (~$319)</h4>
+    <table>
+      <thead><tr><th>Item</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Printer</td><td><strong>Bambu Lab A1 Mini</strong> &mdash; 180x180mm bed, fast, reliable</td><td class="price">$319</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">180mm bed means you print 5" frames in 2-3 sections and bolt together. Plenty for drone parts. Oscar Liang's pick for FPV pilots.</div>
+
+    <h4>B. Filament (~$80)</h4>
+    <table>
+      <thead><tr><th>Item</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Frame material</td><td>eSun PETG 1kg (budget workhorse, ~8-12 frames per spool)</td><td class="price">$30</td></tr>
+        <tr><td>Flex parts</td><td>eSun TPU 95A 1kg (camera mounts, bumpers, antenna holders)</td><td class="price">$50</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box success">No hardened nozzle needed &mdash; PETG and TPU print fine on the stock brass nozzle.</div>
+
+    <h4>C. Drone Parts (~$395)</h4>
+    <table>
+      <thead><tr><th>Component</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Frame</td><td>TBS Source One V5.1 5" (open-source, proven, printable)</td><td class="price">$59</td></tr>
+        <tr><td>FC+ESC Stack</td><td>SpeedyBee F405 V4 BLS 55A (30x30)</td><td class="price">$102&ndash;116</td></tr>
+        <tr><td>Motors x4</td><td>Emax ECO II 2207 1900KV</td><td class="price">$99</td></tr>
+        <tr><td>FPV Camera</td><td>Foxeer Razer Mini V3 1200TVL</td><td class="price">$28</td></tr>
+        <tr><td>VTX</td><td>Rush Tank Tiny (350mW)</td><td class="price">$16&ndash;23</td></tr>
+        <tr><td>VTX Antenna</td><td>Foxeer Lollipop 4 RHCP</td><td class="price">$19</td></tr>
+        <tr><td>Receiver</td><td>HappyModel EP2 ELRS 2.4GHz</td><td class="price">$19</td></tr>
+        <tr><td>Props (5 sets)</td><td>Gemfan Hurricane 51466 V2</td><td class="price">$23</td></tr>
+        <tr><td>Misc</td><td>XT60 pigtail, straps, standoffs, screws, zip ties</td><td class="price">$32</td></tr>
+      </tbody>
+    </table>
+
+    <h4>D. Support Gear (~$357)</h4>
+    <table>
+      <thead><tr><th>Component</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Radio TX</td><td>RadioMaster Pocket ELRS</td><td class="price">$85&ndash;101</td></tr>
+        <tr><td>Goggles</td><td>EV800D 5.8G Diversity Box w/ DVR</td><td class="price">$109&ndash;124</td></tr>
+        <tr><td>Batteries x2</td><td>CNHL Black Series 1300mAh 6S 100C</td><td class="price">$62</td></tr>
+        <tr><td>Charger</td><td>ISDT 608AC (AC/DC, 200W)</td><td class="price">$62</td></tr>
+        <tr><td>LiPo Bag</td><td>Fireproof double-zipper</td><td class="price">$23</td></tr>
+      </tbody>
+    </table>
+
+    <details>
+      <summary>E. Tools &amp; Soldering Kit (~$295) &mdash; Full List</summary>
+      <div class="detail-content">
+        <table>
+          <thead><tr><th>Item</th><th>Product</th><th>~AUD</th></tr></thead>
+          <tbody>
+            <tr><td>Soldering Iron</td><td>Pinecil V2 (USB-C, heats in 6 sec)</td><td class="price">$40&ndash;85</td></tr>
+            <tr><td>USB-C Power Supply</td><td>65W+ USB-C PD charger (may already own one)</td><td class="price">$0&ndash;31</td></tr>
+            <tr><td>Solder</td><td>63/37 leaded, 0.8mm, flux core</td><td class="price">$16</td></tr>
+            <tr><td>Flux</td><td>Liquid flux pen (Kester 186)</td><td class="price">$12</td></tr>
+            <tr><td>Solder Wick</td><td>Desoldering braid 2-3mm</td><td class="price">$8</td></tr>
+            <tr><td>Brass Tip Cleaner</td><td>Brass wool (NOT wet sponge)</td><td class="price">$8</td></tr>
+            <tr><td>Helping Hands</td><td>Third-hand tool with magnifier</td><td class="price">$23</td></tr>
+            <tr><td>Hex Driver Set</td><td>1.5mm, 2mm, 2.5mm</td><td class="price">$23</td></tr>
+            <tr><td>Wire Cutters</td><td>Flush cut side cutters</td><td class="price">$12</td></tr>
+            <tr><td>Wire Strippers</td><td>Self-adjusting</td><td class="price">$16</td></tr>
+            <tr><td>Tweezers</td><td>Curved + straight precision</td><td class="price">$12</td></tr>
+            <tr><td>Multimeter</td><td>Basic digital (continuity + voltage)</td><td class="price">$23</td></tr>
+            <tr><td>Heat Shrink Kit</td><td>Assorted 2mm-20mm</td><td class="price">$12</td></tr>
+            <tr><td>Silicone Wire</td><td>14AWG, 20AWG, 28AWG &mdash; 1m each</td><td class="price">$16</td></tr>
+            <tr><td>Zip Ties</td><td>Small cable ties (100-pack)</td><td class="price">$5</td></tr>
+            <tr><td>Loctite Blue 242</td><td>Thread-lock for motor screws</td><td class="price">$12</td></tr>
+            <tr><td>Smoke Stopper</td><td>Vifly ShortSaver (prevents magic smoke on first power-up)</td><td class="price">$20</td></tr>
+            <tr><td>Practice Board</td><td>Soldering practice PCB (highly recommended for Manaia)</td><td class="price">$8</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+
+  <!-- MEDIUM TIER DETAIL -->
+  <div class="card" id="medium-tier">
+    <h3>&#128992; Medium Tier &mdash; ~$2,498 AUD all-in <span class="badge badge-best">Sweet Spot</span></h3>
+    <p style="margin-bottom:16px"><em>Solid reliability. Enclosed printer for better materials. Digital HD video (Walksnail 1080p). Radio you won't outgrow. The sweet spot.</em></p>
+
+    <h4>A. 3D Printer + Accessories (~$673)</h4>
+    <table>
+      <thead><tr><th>Item</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Printer</td><td><strong>Bambu Lab P1S</strong> &mdash; enclosed, 256x256mm bed, handles all materials</td><td class="price">$599</td></tr>
+        <tr><td>Hardened Nozzle</td><td>Bambu Lab Complete Hotend Assembly w/ Hardened Steel (P1S)</td><td class="price">$57</td></tr>
+        <tr><td>Nozzle Cleaning Kit</td><td>Acupuncture needles + brass brush</td><td class="price">$17</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box success">The P1S is on a <strong>massive sale</strong> right now &mdash; was $1,069, now <strong>$599</strong>. Enclosed chamber means you can print CF-PETG, ABS, ASA, and even CF-Nylon later. This is the printer you grow into. The hardened steel nozzle is mandatory for carbon fibre filaments &mdash; CF eats brass nozzles alive.</div>
+
+    <h4>B. Filament (~$104)</h4>
+    <table>
+      <thead><tr><th>Item</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Frame material</td><td>Bambu PETG-CF 1kg (stiffer than plain PETG, carbon fibre reinforced)</td><td class="price">$54</td></tr>
+        <tr><td>Flex parts</td><td>eSun TPU 95A 1kg (camera mounts, bumpers, antenna holders)</td><td class="price">$50</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">CF-PETG is the sweet spot &mdash; stiffer than PETG, easier to print than CF-Nylon, handles crashes well. 1kg spool = ~8-12 frames, so plenty of spares when you inevitably bin it into a tree.</div>
+
+    <h4>C. Drone Parts (~$651)</h4>
+    <table>
+      <thead><tr><th>Component</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Frame</td><td>SpeedyBee Mario 5" or iFlight Nazgul Eco</td><td class="price">$62&ndash;78</td></tr>
+        <tr><td>FC+ESC Stack</td><td>SpeedyBee F405 V5 OX32 55A (30x30)</td><td class="price">$116</td></tr>
+        <tr><td>Motors x4</td><td>T-Motor Velox V2207 V3 1750KV</td><td class="price">$99</td></tr>
+        <tr><td>Digital VTX+Camera</td><td>Walksnail Avatar HD Kit V2 (Dual Antenna, 32GB)</td><td class="price">$247</td></tr>
+        <tr><td>Receiver</td><td>RadioMaster RP3-H ELRS Nano</td><td class="price">$28</td></tr>
+        <tr><td>Props (10 sets)</td><td>Gemfan Hurricane 51466 V2 MCK</td><td class="price">$47</td></tr>
+        <tr><td>Misc</td><td>XT60, straps, standoffs, conformal coating</td><td class="price">$39</td></tr>
+      </tbody>
+    </table>
+
+    <h4>D. Support Gear (~$775)</h4>
+    <table>
+      <thead><tr><th>Component</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Radio TX</td><td>RadioMaster Zorro ELRS (gamepad style, EdgeTX)</td><td class="price">$155</td></tr>
+        <tr><td>Goggles</td><td>Walksnail Avatar HD Goggles L (1080p, 60Hz)</td><td class="price">$309</td></tr>
+        <tr><td>Batteries x3</td><td>CNHL Black Series V2 1300mAh 6S 130C</td><td class="price">$102</td></tr>
+        <tr><td>Charger</td><td>HOTA D6 Pro (dual-channel, AC/DC, 325W)</td><td class="price">$147&ndash;186</td></tr>
+        <tr><td>LiPo Bag</td><td>BetaFPV Fireproof Safety Handbag</td><td class="price">$31</td></tr>
+      </tbody>
+    </table>
+
+    <h4>E. Tools &amp; Soldering Kit (~$295)</h4>
+    <div class="info-box">Same kit as Low Tier &mdash; see above. One-time purchase, works for all tiers.</div>
+
+    <details>
+      <summary>What You Gain Over Low Tier</summary>
+      <div class="detail-content">
+        <ul>
+          <li><strong style="color:var(--text)">Enclosed 3D printer</strong> &mdash; print CF-PETG and CF-Nylon (can't do that on the A1 Mini)</li>
+          <li><strong style="color:var(--text)">CF-PETG frame</strong> &mdash; stiffer, lighter, more crash-resistant than plain PETG</li>
+          <li><strong style="color:var(--text)">1080p digital video</strong> instead of fuzzy analog &mdash; massive upgrade</li>
+          <li><strong style="color:var(--text)">Better radio</strong> with proper gimbals and switches &mdash; won't outgrow it</li>
+          <li><strong style="color:var(--text)">Dual-channel charger</strong> &mdash; charge two batteries at once</li>
+          <li><strong style="color:var(--text)">Better motors</strong> &mdash; T-Motor Velox are smoother, better bearings</li>
+          <li><strong style="color:var(--text)">Built-in 1080p recording</strong> &mdash; no GoPro needed for casual footage</li>
+          <li><strong style="color:var(--text)">Bigger print bed</strong> &mdash; full 5" frame in one piece, no sections</li>
+        </ul>
+      </div>
+    </details>
+  </div>
+
+  <!-- HIGH TIER DETAIL -->
+  <div class="card" id="high-tier">
+    <h3>&#128308; High Tier &mdash; ~$3,650&ndash;4,040 AUD all-in <span class="badge badge-premium">Premium</span></h3>
+    <p style="margin-bottom:16px"><em>Premium everything. Best digital FPV. CF-Nylon frames. Radio you could fly professionally with. The full kit.</em></p>
+
+    <h4>A. 3D Printer + Accessories (~$850)</h4>
+    <table>
+      <thead><tr><th>Item</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Printer</td><td><strong>Bambu Lab P1S</strong> &mdash; enclosed, handles CF-Nylon perfectly</td><td class="price">$599</td></tr>
+        <tr><td>Hardened Nozzle</td><td>Bambu Lab Complete Hotend Assembly w/ Hardened Steel (P1S)</td><td class="price">$57</td></tr>
+        <tr><td>Nozzle Cleaning Kit</td><td>Acupuncture needles + brass brush</td><td class="price">$17</td></tr>
+        <tr><td>Filament Dryer</td><td>Bambu Lab or Sunlu S2 (mandatory for Nylon &mdash; absorbs moisture)</td><td class="price">$60&ndash;80</td></tr>
+        <tr><td>Spare Build Plate</td><td>Bambu textured PEI plate (Nylon sticks better)</td><td class="price">$40</td></tr>
+        <tr><td>Bed Adhesive</td><td>Magigoo PA or Layerneer (Nylon bed adhesion)</td><td class="price">$25</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">Same P1S as Medium &mdash; at $599 it's a steal. Add the filament dryer because Nylon goes to absolute shit if it absorbs moisture. The textured PEI plate and Magigoo help CF-Nylon stick to the bed without warping.</div>
+    <div class="info-box" style="margin-top:8px"><strong>Alternative printer:</strong> QIDI Plus 4 ($899) &mdash; bigger 305x305mm bed, 65&deg;C heated chamber (better for Nylon), 370&deg;C hotend. Worth it if you plan to print a LOT of engineering materials. But the P1S handles CF-Nylon fine for drone frames.</div>
+
+    <h4>B. Filament (~$194)</h4>
+    <table>
+      <thead><tr><th>Item</th><th>Product</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Premium frame</td><td>Polymaker PA6-CF 500g (gold standard &mdash; CF-Nylon, strongest drone material)</td><td class="price">$90</td></tr>
+        <tr><td>General frame</td><td>Bambu PETG-CF 1kg (for prototyping and less critical parts)</td><td class="price">$54</td></tr>
+        <tr><td>Flex parts</td><td>eSun TPU 95A 1kg (camera mounts, bumpers, antenna holders)</td><td class="price">$50</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box success">CF-Nylon (PA6-CF) is the endgame for drone frames &mdash; stiffest, most crash-resistant printable material. Use PETG-CF for prototyping and non-structural bits. TPU for everything that needs to flex. The PA6-CF is $90 for 500g but a drone frame uses ~100-150g, so you get 3-4 frames from one spool.</div>
+
+    <details>
+      <summary>C. Drone Parts &mdash; Option A: DJI O4 System (~$930)</summary>
+      <div class="detail-content">
+        <p style="margin-bottom:12px;color:var(--text-dim)"><em>Best image quality. 4K/120fps onboard recording. Locked to DJI ecosystem.</em></p>
+        <table>
+          <thead><tr><th>Component</th><th>Product</th><th>~AUD</th></tr></thead>
+          <tbody>
+            <tr><td>Frame</td><td>ImpulseRC Apex EVO 5" (premium carbon fibre)</td><td class="price">$146&ndash;171</td></tr>
+            <tr><td>FC+ESC Stack</td><td>SpeedyBee F405 V5 55A or Hobbywing XRotor F7</td><td class="price">$116&ndash;155</td></tr>
+            <tr><td>Motors x4</td><td>iFlight XING2 2207 1855KV (titanium shaft)</td><td class="price">$174</td></tr>
+            <tr><td>Digital Air Unit</td><td>DJI O4 Air Unit Pro (4K/120fps, 1/1.3" sensor)</td><td class="price">$355</td></tr>
+            <tr><td>Receiver</td><td>RadioMaster RP3-H ELRS Nano</td><td class="price">$28</td></tr>
+            <tr><td>Props (10 sets)</td><td>Gemfan Hurricane 51466 V2 MCK</td><td class="price">$47</td></tr>
+            <tr><td>Misc</td><td>Premium standoffs, conformal coating</td><td class="price">$39</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>C. Drone Parts &mdash; Option B: Walksnail Pro System (~$918)</summary>
+      <div class="detail-content">
+        <p style="margin-bottom:12px;color:var(--text-dim)"><em>Saves ~$50-70. More versatile goggles (support Walksnail + Analog + HDZero). Not locked in.</em></p>
+        <table>
+          <thead><tr><th>Component</th><th>Product</th><th>~AUD</th></tr></thead>
+          <tbody>
+            <tr><td>Frame</td><td>ImpulseRC Apex EVO 5" (premium carbon fibre)</td><td class="price">$146&ndash;171</td></tr>
+            <tr><td>FC+ESC Stack</td><td>SpeedyBee F405 V5 55A or Hobbywing XRotor F7</td><td class="price">$116&ndash;155</td></tr>
+            <tr><td>Motors x4</td><td>iFlight XING2 2207 1855KV (titanium shaft)</td><td class="price">$174</td></tr>
+            <tr><td>Digital VTX+Camera</td><td>Walksnail Avatar HD Pro Kit (Dual, 32GB, Gyro)</td><td class="price">$343</td></tr>
+            <tr><td>Receiver</td><td>RadioMaster RP3-H ELRS Nano</td><td class="price">$28</td></tr>
+            <tr><td>Props (10 sets)</td><td>Gemfan Hurricane 51466 V2 MCK</td><td class="price">$47</td></tr>
+            <tr><td>Misc</td><td>Premium standoffs, conformal coating</td><td class="price">$39</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>D. Support Gear &mdash; DJI Option (~$1,490&ndash;1,770)</summary>
+      <div class="detail-content">
+        <table>
+          <thead><tr><th>Component</th><th>Product</th><th>~AUD</th></tr></thead>
+          <tbody>
+            <tr><td>Radio TX</td><td>RadioMaster TX16S Mark II ELRS (full-size, touchscreen)</td><td class="price">$310&ndash;512</td></tr>
+            <tr><td>Goggles</td><td>DJI Goggles 3 (dual Micro-OLED, 1080p, 100Hz)</td><td class="price">$774</td></tr>
+            <tr><td>Batteries x4</td><td>Tattu R-Line V5 1300mAh 6S 150C</td><td class="price">$186&ndash;229</td></tr>
+            <tr><td>Charger</td><td>HOTA D6 Pro (dual-channel, AC/DC, 325W)</td><td class="price">$147&ndash;186</td></tr>
+            <tr><td>LiPo Bag</td><td>BetaFPV Safety Handbag + Bunnings ammo can</td><td class="price">$39</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <details>
+      <summary>D. Support Gear &mdash; Walksnail Option (~$1,390&ndash;1,590)</summary>
+      <div class="detail-content">
+        <table>
+          <thead><tr><th>Component</th><th>Product</th><th>~AUD</th></tr></thead>
+          <tbody>
+            <tr><td>Radio TX</td><td>RadioMaster TX16S Mark II ELRS (full-size, touchscreen)</td><td class="price">$310&ndash;512</td></tr>
+            <tr><td>Goggles</td><td>Walksnail Avatar HD Goggles X (Walksnail + Analog + HDZero)</td><td class="price">$712</td></tr>
+            <tr><td>Batteries x4</td><td>Tattu R-Line V5 1300mAh 6S 150C</td><td class="price">$186&ndash;229</td></tr>
+            <tr><td>Charger</td><td>HOTA D6 Pro (dual-channel, AC/DC, 325W)</td><td class="price">$147&ndash;186</td></tr>
+            <tr><td>LiPo Bag</td><td>BetaFPV Safety Handbag + Bunnings ammo can</td><td class="price">$39</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <h4>E. Tools &amp; Soldering Kit (~$295)</h4>
+    <div class="info-box">Same kit as Low/Medium Tier &mdash; see above. One-time purchase.</div>
+
+    <details>
+      <summary>What You Gain Over Medium Tier</summary>
+      <div class="detail-content">
+        <ul>
+          <li><strong style="color:var(--text)">CF-Nylon frames</strong> &mdash; gold standard material, virtually unbreakable</li>
+          <li><strong style="color:var(--text)">Filament dryer</strong> &mdash; proper Nylon printing (moisture = failed prints)</li>
+          <li><strong style="color:var(--text)">4K/120fps onboard recording</strong> (DJI) &mdash; no GoPro needed, period</li>
+          <li><strong style="color:var(--text)">Premium goggles</strong> &mdash; Micro-OLED, adjustable diopters (no glasses needed)</li>
+          <li><strong style="color:var(--text)">Full-size radio</strong> with touchscreen, every switch you could want</li>
+          <li><strong style="color:var(--text)">Premium motors</strong> &mdash; curved arc magnets, titanium shafts, snappier response</li>
+          <li><strong style="color:var(--text)">Premium frame</strong> &mdash; ImpulseRC Apex, better carbon, tighter tolerances, replaceable arms</li>
+          <li><strong style="color:var(--text)">Better batteries</strong> &mdash; more punch, more consistent voltage under load</li>
+          <li><strong style="color:var(--text)">Prototyping filament</strong> &mdash; CF-PETG spool for testing designs before printing in expensive CF-Nylon</li>
+        </ul>
+      </div>
+    </details>
+
+    <h4 style="margin-top:20px">High Tier Total Breakdown</h4>
+    <div class="compare-table">
+      <table>
+        <thead><tr><th>Category</th><th>DJI Option</th><th>Walksnail Option</th></tr></thead>
+        <tbody>
+          <tr><td>3D Printer + Accessories</td><td class="price">$850</td><td class="price">$850</td></tr>
+          <tr><td>Filament</td><td class="price">$194</td><td class="price">$194</td></tr>
+          <tr><td>Drone Parts</td><td class="price">$930</td><td class="price">$918</td></tr>
+          <tr><td>Support Gear</td><td class="price">$1,490&ndash;1,770</td><td class="price">$1,390&ndash;1,590</td></tr>
+          <tr><td>Tools &amp; Soldering</td><td class="price">$295</td><td class="price">$295</td></tr>
+          <tr><td><strong style="color:var(--text)">Grand Total</strong></td><td><strong class="price">~$3,759&ndash;4,039</strong></td><td><strong class="price">~$3,647&ndash;3,847</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- TIER COMPARISON -->
+<!-- ============================== -->
+<div class="section" id="tier-compare">
+  <div class="section-header">
+    <span class="emoji">&#128200;</span>
+    <h2>Tier Comparison At-a-Glance</h2>
+  </div>
+
+  <div class="card">
+    <div class="compare-table">
+      <table>
+        <thead>
+          <tr><th></th><th>Low</th><th>Medium</th><th>High (DJI)</th><th>High (Walksnail)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>All-in Total</strong></td><td><strong class="price">~$1,446</strong></td><td><strong class="price">~$2,498</strong></td><td><strong class="price">~$3,759&ndash;4,039</strong></td><td><strong class="price">~$3,647&ndash;3,847</strong></td></tr>
+          <tr><td>3D Printer</td><td>A1 Mini ($319)</td><td>P1S ($599)</td><td>P1S + dryer ($850)</td><td>P1S + dryer ($850)</td></tr>
+          <tr><td>Frame Material</td><td>PETG</td><td>CF-PETG</td><td>CF-Nylon (PA6-CF)</td><td>CF-Nylon (PA6-CF)</td></tr>
+          <tr><td>Video System</td><td>Analog 480p</td><td>Walksnail 1080p/60</td><td>DJI O4 4K/120</td><td>Walksnail 1080p/120</td></tr>
+          <tr><td>Radio</td><td>Pocket (basic)</td><td>Zorro (solid)</td><td>TX16S (pro)</td><td>TX16S (pro)</td></tr>
+          <tr><td>Goggles</td><td>Box (basic)</td><td>Walksnail L (1080p)</td><td>DJI Goggles 3 (OLED)</td><td>Walksnail X (multi)</td></tr>
+          <tr><td>Recording</td><td>DVR (potato)</td><td>1080p onboard</td><td>4K/120 onboard</td><td>1080p/120 onboard</td></tr>
+          <tr><td>Enclosed Printer</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>CF-Capable</td><td>No</td><td>Yes (CF-PETG)</td><td>Yes (CF-Nylon)</td><td>Yes (CF-Nylon)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- OPEN SOURCE FRAMES -->
+<!-- ============================== -->
+<div class="section" id="opensource">
+  <div class="section-header">
+    <span class="emoji">&#128187;</span>
+    <h2>Open Source Frames &amp; Repos</h2>
+  </div>
+
+  <div class="card">
+    <h3>GitHub &mdash; Best Repos</h3>
+
+    <h4>TBS Source Family (the gold standard)</h4>
+    <table>
+      <thead><tr><th>Repo</th><th>URL</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Source One</strong></td><td><a href="https://github.com/tbs-trappy/source_one" target="_blank">github.com/tbs-trappy/source_one</a></td><td>587+ stars. 5" open source FPV frame. DXF/DWG/STL. The most popular open-source drone frame, full stop.</td></tr>
+        <tr><td><strong>Source Two</strong></td><td><a href="https://github.com/ps915/source_two" target="_blank">github.com/ps915/source_two</a></td><td>FPV racing-focused frame</td></tr>
+        <tr><td><strong>Source V</strong></td><td><a href="https://github.com/ps915/source_v" target="_blank">github.com/ps915/source_v</a></td><td>Vertical ultra-stiff low-drag racing frame</td></tr>
+        <tr><td><strong>Source PodRacer</strong></td><td><a href="https://github.com/ps915/source_podracer" target="_blank">github.com/ps915/source_podracer</a></td><td>Ultralight 4"/5". Uses AIO boards + t-mount motors</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <details>
+    <summary>JeNo Family (French community, very active)</summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Repo</th><th>URL</th><th>Size</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><strong>JeNo Pocket</strong></td><td><a href="https://github.com/WE-are-FPV/JeNo-Pocket" target="_blank">github.com/WE-are-FPV/JeNo-Pocket</a></td><td>2.5"</td><td>DJI O4 Lite compatible</td></tr>
+          <tr><td><strong>JeNo 3/3.5"</strong></td><td><a href="https://github.com/WE-are-FPV/JeNo-3-3.5" target="_blank">github.com/WE-are-FPV/JeNo-3-3.5</a></td><td>3"&ndash;3.5"</td><td>DJI O3/O4 Pro. Flown by hundreds of pilots</td></tr>
+          <tr><td><strong>JeNo 5.1"</strong></td><td><a href="https://github.com/WE-are-FPV/JeNo-5.1" target="_blank">github.com/WE-are-FPV/JeNo-5.1</a></td><td>5.1"&ndash;6"</td><td>Full-size freestyle/cinematic</td></tr>
+          <tr><td><strong>JeNo 7"</strong></td><td><a href="https://github.com/WE-are-FPV/JeNo-7" target="_blank">github.com/WE-are-FPV/JeNo-7</a></td><td>7"&ndash;8"</td><td>Long range, cinematic, freeride</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box">All JeNo repos include STL + DXF files. Highly customisable.</div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Other Notable GitHub Repos</summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Repo</th><th>URL</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><strong>OpenRacer</strong></td><td><a href="https://github.com/OpenRacer/OpenRacer" target="_blank">github.com/OpenRacer/OpenRacer</a></td><td>Racing frame. TPU canopies. Carbon kits by Five33</td></tr>
+          <tr><td><strong>OpenDrone</strong></td><td><a href="https://github.com/ljbotero/OpenDrone" target="_blank">github.com/ljbotero/OpenDrone</a></td><td>Fully 3D-printed quad with FPV + autonomous nav</td></tr>
+          <tr><td><strong>MFPV</strong></td><td><a href="https://github.com/mikeymascatu/MFPV" target="_blank">github.com/mikeymascatu/MFPV</a></td><td>Modular 4"&ndash;5" delivery drone. Prints in ~3 hours</td></tr>
+          <tr><td><strong>SimpleFPV</strong></td><td><a href="https://github.com/hausen8/SimpleFPV" target="_blank">github.com/hausen8/SimpleFPV</a></td><td>Low-cost. 3D printed or plywood</td></tr>
+          <tr><td><strong>awesome-flying-fpv</strong></td><td><a href="https://github.com/Matthias84/awesome-flying-fpv" target="_blank">github.com/Matthias84/awesome-flying-fpv</a></td><td>Curated list of open-source drone hardware/software</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Printables / Thingiverse &mdash; Best Designs</summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Design</th><th>Platform</th><th>Size</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td><strong>GreatScott FPV Drone</strong></td><td>Printables #196607</td><td>6"</td><td>Entirely 3D printed. Complete BOM. YouTube build video</td></tr>
+          <tr><td><strong>Race Drone by Y3D</strong></td><td>Printables #425161</td><td>4"/5"</td><td>Fully printable. Aerodynamic, light, strong</td></tr>
+          <tr><td><strong>NLR35 NanoLongRange</strong></td><td>Printables #269598</td><td>3.5"</td><td>Single 21700 cell. 18+ min flight time. Full build guide</td></tr>
+          <tr><td><strong>18650 Micro Foldable</strong></td><td>Printables #1081158</td><td>Micro</td><td>Foldable. 18 min flight. Printed hinges</td></tr>
+          <tr><td><strong>Foldable Drone 400mm</strong></td><td>Printables #55665</td><td>400mm</td><td>DJI Mavic-style. Pixhawk 4 FC</td></tr>
+          <tr><td><strong>T4 Quadcopter</strong></td><td>Thingiverse</td><td>5"</td><td>51+ makes, 37 remixes. No supports. Dead simple</td></tr>
+          <tr><td><strong>NanoLongRange V2</strong></td><td>Thingiverse #4818009</td><td>Micro</td><td>&lt;95g. 10+ min flight. GPS capable</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Complete Build Projects (Frame to Flying, with BOMs)</summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Project</th><th>Source</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Aeroptera Lace</strong> (Jan 2026)</td><td>3dprintingindustry.com</td><td>800mm foldable research drone. Nearly entire airframe 3D printed. Pixhawk 6C. Carries 1.5kg payload. Free STLs</td></tr>
+          <tr><td><strong>NLR35 Full Build</strong></td><td>Instructables</td><td>6-step guide with photos. Single 21700 battery. ELRS. Complete BOM</td></tr>
+          <tr><td><strong>Super Simple Drone</strong></td><td>Instructables</td><td>10 steps with pictures. Beginner-friendly</td></tr>
+          <tr><td><strong>Foldable 3D Printed</strong></td><td>Instructables</td><td>184g AUW. ~17 min flight. ~1.5km range</td></tr>
+          <tr><td><strong>Prusa Micro Drone</strong></td><td>blog.prusa3d.com</td><td>Official Prusa guide. PETG frame</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details>
+    <summary>Unique / Cool Designs</summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Design</th><th>What Makes It Special</th></tr></thead>
+        <tbody>
+          <tr><td><strong>X VEIN</strong></td><td>Generative/topology-optimised lattice structure. Looks alien. Search &amp; rescue drone. Autodesk Gallery</td></tr>
+          <tr><td><strong>3D Printed Flying Wing</strong></td><td>Fixed-wing FPV. 700mm+ wingspan. Only 8 printed parts. Hackaday</td></tr>
+          <tr><td><strong>MFPV Delivery Drone</strong></td><td>Modular for delivery use cases. Quick-print ~3hrs</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</div>
+
+<!-- ============================== -->
+<!-- 3D PRINTING GUIDE -->
+<!-- ============================== -->
+<div class="section" id="printing">
+  <div class="section-header">
+    <span class="emoji">&#127981;</span>
+    <h2>3D Printing Guide</h2>
+  </div>
+
+  <!-- Printer Recommendations -->
+  <div class="card">
+    <h3>Printer Recommendations (March 2026 AUD Prices)</h3>
+    <table>
+      <thead><tr><th>Tier</th><th>Printer</th><th>AUD</th><th>Bed Size</th><th>Enclosed</th><th>CF-Ready</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Budget</td><td><strong>Bambu Lab A1 Mini</strong></td><td class="price">$319</td><td>180x180mm</td><td>No</td><td>No</td><td>Oscar Liang's pick. 5" frames in sections</td></tr>
+        <tr><td>Budget</td><td>Bambu Lab A1</td><td class="price">$429</td><td>256x256mm</td><td>No</td><td>No</td><td>Full 5" frame in one print</td></tr>
+        <tr><td><strong style="color:var(--accent)">Best Value</strong></td><td><strong>Bambu Lab P1S</strong> <span class="badge badge-best">Pick</span></td><td class="price">$599</td><td>256x256mm</td><td><strong style="color:var(--accent3)">Yes</strong></td><td><strong style="color:var(--accent3)">With nozzle swap</strong></td><td>Handles everything. Was $1,069!</td></tr>
+        <tr><td>Alternative</td><td>QIDI Plus 4</td><td class="price">$899</td><td>305x305mm</td><td>Yes + heated 65&deg;C</td><td>Yes (370&deg;C hotend)</td><td>Best heated chamber under $1K</td></tr>
+        <tr><td>Premium</td><td>Bambu P1S + AMS 2 Pro Combo</td><td class="price">$1,089</td><td>256x256mm</td><td>Yes</td><td>Yes</td><td>Multi-colour/material auto-switching</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box success"><strong>The P1S at $599 is the no-brainer.</strong> It was $1,069 six months ago. Enclosed chamber handles CF-PETG, ABS, ASA, and CF-Nylon. Only upgrade to QIDI Plus 4 if you want the heated chamber (better for Nylon) or the bigger bed.</div>
+    <div class="info-box warn"><em>X1 Carbon is discontinued &mdash; don't go looking for it.</em></div>
+  </div>
+
+  <!-- Printer Accessories -->
+  <details>
+    <summary>Printer Accessories</summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Item</th><th>When You Need It</th><th>~AUD</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>Hardened Steel Hotend (A1/A1 Mini)</td><td>Printing CF-PETG or CF-Nylon</td><td class="price">$20</td><td>Phaser FPV / Bambu AU</td></tr>
+          <tr><td>Hardened Steel Hotend (P1S)</td><td>Printing CF-PETG or CF-Nylon</td><td class="price">$57</td><td>Phaser FPV / Bambu AU</td></tr>
+          <tr><td>3rd Party Hardened CHT Nozzle</td><td>Budget alternative</td><td class="price">$15&ndash;20</td><td>3D Printer Gear AU</td></tr>
+          <tr><td>Filament Dryer (Sunlu S2)</td><td><strong style="color:var(--warn)">Mandatory for Nylon</strong> (absorbs moisture)</td><td class="price">$60&ndash;80</td><td>Amazon AU</td></tr>
+          <tr><td>Textured PEI Build Plate</td><td>Better Nylon bed adhesion</td><td class="price">$40</td><td>Bambu AU</td></tr>
+          <tr><td>Magigoo PA Bed Adhesive</td><td>Nylon sticking to bed</td><td class="price">$25</td><td>3Docity / Amazon AU</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box"><strong>Rule of thumb:</strong> PETG = no accessories needed. CF-PETG = hardened nozzle. CF-Nylon = hardened nozzle + dryer + bed adhesive.</div>
+    </div>
+  </details>
+
+  <!-- Material Comparison -->
+  <div class="card">
+    <h3>Material Comparison</h3>
+    <div class="compare-table">
+      <table>
+        <thead><tr><th>Material</th><th>Stiffness</th><th>Crash Survival</th><th>Heat Tolerance</th><th>Print Difficulty</th><th>AUD/kg</th><th>Use For</th></tr></thead>
+        <tbody>
+          <tr><td><strong>PLA</strong></td><td>High</td><td style="color:#ff5252">Shatters</td><td>60&deg;C</td><td>Easy</td><td class="price">~$25</td><td>Prototyping ONLY. Don't fly it</td></tr>
+          <tr><td><strong>PETG</strong></td><td>Medium-High</td><td style="color:var(--accent3)">Good (flexes)</td><td>80&deg;C</td><td>Easy-Medium</td><td class="price">~$30</td><td><strong>Workhorse for frames</strong></td></tr>
+          <tr><td><strong>CF-PETG</strong></td><td>High</td><td style="color:var(--accent3)">Good</td><td>85&deg;C</td><td>Medium</td><td class="price">~$35&ndash;54</td><td>Stiffer frames, less flex</td></tr>
+          <tr><td><strong>ABS/ASA</strong></td><td>Medium-High</td><td style="color:var(--accent3)">Good</td><td>105&deg;C</td><td>Medium (enclosure)</td><td class="price">~$30</td><td>UV-resistant outdoor parts</td></tr>
+          <tr><td><strong style="color:var(--accent)">CF-Nylon (PA-CF)</strong></td><td>Very High</td><td style="color:var(--accent3)">Excellent</td><td>180&deg;C+</td><td>Hard (enclosure+dryer)</td><td class="price">~$80&ndash;180</td><td><strong>Gold standard for frames</strong></td></tr>
+          <tr><td><strong>TPU 95A</strong></td><td>Low (flexible)</td><td style="color:var(--accent3)">Virtually unbreakable</td><td>80&deg;C</td><td>Medium</td><td class="price">~$50</td><td>Bumpers, mounts, camera protection</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Filament Brands -->
+  <details>
+    <summary>Filament Brands &amp; Prices (AUD, from Aussie retailers)</summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Material</th><th>Top Pick</th><th>AUD</th><th>Budget Pick</th><th>AUD</th><th>Source</th></tr></thead>
+        <tbody>
+          <tr><td>PETG</td><td>Polymaker PolyLite PETG 1kg</td><td class="price">$33</td><td>eSun PETG 1kg</td><td class="price">$30</td><td>Phaser FPV / Kingdom3D</td></tr>
+          <tr><td>CF-PETG</td><td>Bambu PETG-CF 1kg</td><td class="price">$54</td><td>SUNLU PETG-CF 1kg</td><td class="price">$35</td><td>Bambu AU / eBay AU</td></tr>
+          <tr><td>CF-Nylon</td><td>Polymaker PA6-CF 500g</td><td class="price">$90</td><td>eSun ePA-CF 1kg</td><td class="price">$80</td><td>Phaser FPV / Kingdom3D</td></tr>
+          <tr><td>TPU 95A</td><td>Polymaker PolyFlex TPU95 750g</td><td class="price">$50</td><td>eSun TPU 95A 1kg</td><td class="price">$50</td><td>Phaser FPV / Cubic Tech</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box"><em>eSun TPU is better value &mdash; same price, 1kg vs 750g.</em></div>
+    </div>
+  </details>
+
+  <!-- Filament Usage -->
+  <div class="card">
+    <h3>Filament Usage Per Drone Frame</h3>
+    <table>
+      <thead><tr><th>What You're Printing</th><th>Filament Used</th></tr></thead>
+      <tbody>
+        <tr><td>Optimised 5" frame</td><td>60&ndash;120g</td></tr>
+        <tr><td>Standard/robust 5" frame</td><td>100&ndash;150g</td></tr>
+        <tr><td>TPU accessories (camera mount, bumpers, antenna)</td><td>15&ndash;40g</td></tr>
+        <tr><td><strong style="color:var(--text)">Total per build</strong></td><td><strong>~80&ndash;190g</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="info-box success"><strong>Translation:</strong> 1kg spool = <strong>~8-12 frames</strong>. Snap an arm? Print another for 50 cents.</div>
+  </div>
+
+  <!-- What Material for What Part -->
+  <details>
+    <summary>What Material for What Part</summary>
+    <div class="detail-content">
+      <table>
+        <thead><tr><th>Part</th><th>Best Material</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Frame body / arms</td><td>CF-Nylon (best) or PETG (budget)</td><td>Stiffness + crash resistance</td></tr>
+          <tr><td>Motor mounts</td><td>CF-Nylon or Polycarbonate</td><td>Heat from motors, high vibration</td></tr>
+          <tr><td>Camera mount</td><td>TPU 95A</td><td>Absorbs vibration, protects camera</td></tr>
+          <tr><td>Bumpers / guards</td><td>TPU 85A&ndash;95A</td><td>Deforms on impact, bounces back</td></tr>
+          <tr><td>Canopy</td><td>TPU or PETG</td><td>TPU for crash protection, PETG for rigidity</td></tr>
+          <tr><td>Antenna mounts</td><td>TPU</td><td>Flexible, survives crashes</td></tr>
+          <tr><td>Battery pad</td><td>TPU (low infill)</td><td>Grip + vibration dampening</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <!-- Print Settings -->
+  <div class="card">
+    <h3>Print Settings for Drone Parts</h3>
+    <table>
+      <thead><tr><th>Setting</th><th>Structural Parts</th><th>Flexible Parts (TPU)</th></tr></thead>
+      <tbody>
+        <tr><td>Layer height</td><td>0.15&ndash;0.2mm</td><td>0.2mm</td></tr>
+        <tr><td>Wall count</td><td><strong style="color:var(--accent)">5&ndash;6 minimum</strong> (walls > infill for strength)</td><td>3&ndash;4</td></tr>
+        <tr><td>Infill %</td><td>40&ndash;60% general, 80% at motor mounts</td><td>15&ndash;20%</td></tr>
+        <tr><td>Infill pattern</td><td><strong style="color:var(--accent)">Gyroid</strong> (best multi-directional strength)</td><td>Gyroid or Grid</td></tr>
+        <tr><td>Print speed</td><td>30&ndash;60mm/s (slower = better layer bonding)</td><td>30mm/s</td></tr>
+        <tr><td>Temperature</td><td>HIGH end of range (PETG: 245&deg;C, Nylon: 260&deg;C+)</td><td>TPU: 220&deg;C</td></tr>
+        <tr><td>Cooling fan</td><td>Reduced 50&ndash;70% for better adhesion</td><td>Normal</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box warn"><strong>Key insight:</strong> Increasing wall count has MORE impact on strength than increasing infill. A solid approach: <strong>5 walls + 6% Gyroid infill</strong> &mdash; walls do the structural work, infill prevents buckling.</div>
+  </div>
+
+  <!-- Hybrid Designs -->
+  <details>
+    <summary>Hybrid Designs (3D Print + Carbon Fibre)</summary>
+    <div class="detail-content">
+      <p style="color:var(--text-dim);margin-bottom:12px">Best-performing printed frames combine carbon fibre for load paths + printed parts for complex geometry:</p>
+      <ul>
+        <li><strong style="color:var(--text)">CF tube arms + 3D printed centre hub</strong> &mdash; most popular hybrid approach. 8-10mm OD carbon tubes</li>
+        <li><strong style="color:var(--text)">CF top/bottom plates + 3D printed everything else</strong> &mdash; buy 1.5-2mm CF sheets</li>
+        <li><strong style="color:var(--text)">Printed frame with embedded CF rods</strong> &mdash; design channels for 3-4mm CF rods. 43% weight reduction, 16% stiffness increase</li>
+      </ul>
+      <div class="info-box" style="margin-top:12px"><strong>Where to buy CF components:</strong> DragonPlate, Amazon AU (search "3K carbon fiber tube drone"), AliExpress, eBay AU</div>
+
+      <h4 style="margin-top:16px">Weight: Printed vs Carbon Fibre</h4>
+      <table>
+        <thead><tr><th>Frame Type</th><th>Weight (5" quad)</th><th>Strength</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>CNC Carbon Fibre (traditional)</td><td>60&ndash;100g</td><td>Excellent</td><td class="price">$30&ndash;80</td></tr>
+          <tr><td>CF-Nylon 3D printed</td><td>120&ndash;180g</td><td>Very Good</td><td class="price">$5&ndash;15 filament</td></tr>
+          <tr><td>PETG 3D printed</td><td>150&ndash;220g</td><td>Good</td><td class="price">$3&ndash;10 filament</td></tr>
+          <tr><td>Hybrid (CF arms + printed body)</td><td>80&ndash;130g</td><td>Very Good to Excellent</td><td class="price">$15&ndash;40</td></tr>
+        </tbody>
+      </table>
+      <div class="info-box">A printed frame is 50&ndash;100% heavier. For freestyle and cruising, barely noticeable. For competitive racing, it matters. The advantage: snap an arm? Print another for 50 cents.</div>
+    </div>
+  </details>
+</div>
+
+<!-- ============================== -->
+<!-- LIPO SAFETY -->
+<!-- ============================== -->
+<div class="section" id="lipo">
+  <div class="section-header">
+    <span class="emoji">&#9888;&#65039;</span>
+    <h2>LiPo Safety (Non-Negotiable)</h2>
+  </div>
+
+  <div class="card">
+    <h3>Safety Gear</h3>
+    <table>
+      <thead><tr><th>Item</th><th>Purpose</th><th>~AUD</th></tr></thead>
+      <tbody>
+        <tr><td>Fireproof LiPo bag</td><td>Charging and transport</td><td class="price">$23&ndash;39</td></tr>
+        <tr><td>Ammo can (Bunnings)</td><td>Long-term storage &mdash; drill vent holes in lid</td><td class="price">$20&ndash;40</td></tr>
+        <tr><td>Battery voltage checker</td><td>Check cell voltage before/after flying</td><td class="price">$12</td></tr>
+        <tr><td>XT60 parallel board (optional)</td><td>Charge multiple packs at once</td><td class="price">$25</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Safety Rules</h3>
+    <div class="info-box danger">
+      <div class="safety-rule">
+        <div class="safety-icon">&#128308;</div>
+        <div><strong style="color:var(--text)">NEVER</strong> charge unattended</div>
+      </div>
+      <div class="safety-rule">
+        <div class="safety-icon">&#128308;</div>
+        <div><strong style="color:var(--text)">NEVER</strong> charge on carpet or flammable surfaces</div>
+      </div>
+      <div class="safety-rule">
+        <div class="safety-icon">&#128993;</div>
+        <div>Store at <strong style="color:var(--text)">storage voltage (3.8V/cell)</strong> if not flying within 48 hours</div>
+      </div>
+      <div class="safety-rule">
+        <div class="safety-icon">&#128308;</div>
+        <div>Puffed, damaged, or smelly LiPo &rarr; <strong style="color:var(--text)">dispose safely</strong> (salt water soak &rarr; battery recycling)</div>
+      </div>
+      <div class="safety-rule">
+        <div class="safety-icon">&#128993;</div>
+        <div>Keep a <strong style="color:var(--text)">bucket of sand or fire extinguisher</strong> nearby when charging</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- SOFTWARE & SIMULATORS -->
+<!-- ============================== -->
+<div class="section" id="software">
+  <div class="section-header">
+    <span class="emoji">&#128190;</span>
+    <h2>Software &amp; Simulators</h2>
+  </div>
+
+  <div class="card">
+    <h3>Flight Controller Firmware</h3>
+    <table>
+      <thead><tr><th>Firmware</th><th>Best For</th><th>Beginner-Friendly?</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Betaflight</strong> <span class="badge badge-pick">Use This</span></td><td>FPV racing, freestyle, acrobatics</td><td style="color:var(--accent3)"><strong>Yes &mdash; use this</strong></td></tr>
+        <tr><td><strong>iNav</strong></td><td>GPS navigation, long-range, return-to-home</td><td>Moderate</td></tr>
+        <tr><td><strong>ArduPilot</strong></td><td>Autonomous missions, research</td><td>No &mdash; steep curve</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box success"><strong>For this build: Betaflight.</strong> Most tutorials, simplest configurator, SpeedyBee phone app for setup.</div>
+  </div>
+
+  <div class="card">
+    <h3>Simulators (Start Here Before Flying!)</h3>
+    <table>
+      <thead><tr><th>Simulator</th><th>Platform</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>VelociDrone</strong> <span class="badge badge-pick">Best</span></td><td>PC</td><td>Most realistic physics. Community favourite</td></tr>
+        <tr><td><strong>Liftoff</strong></td><td>PC/Steam</td><td>Great visuals. Good for beginners</td></tr>
+        <tr><td><strong>DRL Simulator</strong></td><td>PC/Xbox</td><td>Manaia already knows this one. ~$15 AUD on Xbox</td></tr>
+        <tr><td><strong>FPV Freerider</strong></td><td>PC</td><td>Cheapest option. Decent physics</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box warn">Plug your radio TX into the PC via USB and practice. <strong>10-20 hours in a sim before the real thing = 73% fewer crashes.</strong> Seriously worth it.</div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- AUSTRALIAN RETAILERS -->
+<!-- ============================== -->
+<div class="section" id="retailers">
+  <div class="section-header">
+    <span class="emoji">&#128717;&#65039;</span>
+    <h2>Australian Retailers</h2>
+  </div>
+
+  <div class="card">
+    <h3>FPV Drone Parts</h3>
+    <table>
+      <thead><tr><th>Store</th><th>URL</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Phaser FPV</strong> <span class="badge badge-pick">Top Pick</span></td><td><a href="https://phaserfpv.com.au" target="_blank">phaserfpv.com.au</a></td><td>West Gosford NSW. 5000+ products. Free shipping >$150. Afterpay. Also stocks filament.</td></tr>
+        <tr><td><strong>Next FPV</strong></td><td><a href="https://nextfpv.com.au" target="_blank">nextfpv.com.au</a></td><td>Authorized FatShark, Tattu, ISDT, RadioMaster. Free shipping >$150</td></tr>
+        <tr><td><strong>MantisFPV</strong></td><td><a href="https://mantisfpv.com.au" target="_blank">mantisfpv.com.au</a></td><td>Online + in-store</td></tr>
+        <tr><td><strong>FPVFaster</strong></td><td><a href="https://fpvfaster.com.au" target="_blank">fpvfaster.com.au</a></td><td>Same-day dispatch and pickup</td></tr>
+        <tr><td><strong>Model Flight</strong></td><td><a href="https://modelflight.com.au" target="_blank">modelflight.com.au</a></td><td>General RC hobby, some FPV</td></tr>
+        <tr><td><strong>AOS RC</strong></td><td><a href="https://aos-rc.com" target="_blank">aos-rc.com</a></td><td>Radio transmitters and FPV gear</td></tr>
+        <tr><td><strong>BuzzFPV</strong></td><td><a href="https://buzzfpv.com.au" target="_blank">buzzfpv.com.au</a></td><td>Stocks eSun filament too</td></tr>
+        <tr><td><strong>Rising Sun FPV</strong></td><td><a href="https://risingsunfpv.com.au" target="_blank">risingsunfpv.com.au</a></td><td>QLD-based. Own "Nova" brand filament. Also does 3D printing services</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>3D Printers &amp; Filament</h3>
+    <table>
+      <thead><tr><th>Store</th><th>URL</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Bambu Lab AU</strong> <span class="badge badge-pick">Direct</span></td><td><a href="https://au.store.bambulab.com" target="_blank">au.store.bambulab.com</a></td><td>Direct &mdash; best prices on Bambu printers and filament</td></tr>
+        <tr><td><strong>Phaser FPV</strong></td><td><a href="https://phaserfpv.com.au" target="_blank">phaserfpv.com.au</a></td><td>Stocks Polymaker, eSun, Sunlu filament (FPV + printing crossover)</td></tr>
+        <tr><td><strong>3Docity</strong></td><td><a href="https://3docity.com.au" target="_blank">3docity.com.au</a></td><td>Gold Coast QLD. 100% Aussie. SUNLU filament</td></tr>
+        <tr><td><strong>Cubic Technology</strong></td><td><a href="https://cubictech.com.au" target="_blank">cubictech.com.au</a></td><td>Full eSun range including CF-Nylon and TPU</td></tr>
+        <tr><td><strong>Kingdom3D</strong></td><td><a href="https://kingdom3d.com.au" target="_blank">kingdom3d.com.au</a></td><td>eSun range, competitive prices</td></tr>
+        <tr><td><strong>3D Printer Superstore</strong></td><td><a href="https://3dprintersuperstore.com.au" target="_blank">3dprintersuperstore.com.au</a></td><td>Printers + accessories</td></tr>
+        <tr><td><strong>3D Printer Gear</strong></td><td><a href="https://3dprintergear.com.au" target="_blank">3dprintergear.com.au</a></td><td>Budget nozzles, accessories</td></tr>
+        <tr><td><strong>QIDI AU</strong></td><td><a href="https://au.qidi3d.com" target="_blank">au.qidi3d.com</a></td><td>Direct QIDI printers</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box success">Check Aussie stores before importing from the US &mdash; often match or beat import+shipping costs.</div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- LEARNING RESOURCES -->
+<!-- ============================== -->
+<div class="section" id="learning">
+  <div class="section-header">
+    <span class="emoji">&#127891;</span>
+    <h2>Learning Resources</h2>
+  </div>
+
+  <div class="card">
+    <h3>Websites</h3>
+    <ul>
+      <li><strong style="color:var(--text)"><a href="https://oscarliang.com" target="_blank" style="color:var(--accent);text-decoration:none;border-bottom:1px dashed rgba(0,229,255,0.3)">Oscar Liang</a></strong> (oscarliang.com) &mdash; The bible. Exhaustive build tutorials, parts guides, firmware walkthroughs</li>
+      <li><strong style="color:var(--text)"><a href="https://fpvknowitall.com" target="_blank" style="color:var(--accent);text-decoration:none;border-bottom:1px dashed rgba(0,229,255,0.3)">FPV Know-It-All</a></strong> (fpvknowitall.com) &mdash; Joshua Bardwell's structured shopping lists and learning paths</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>YouTube</h3>
+    <ul>
+      <li><strong style="color:var(--text)">Joshua Bardwell</strong> &mdash; The troubleshooting king. Hundreds of build/fix videos</li>
+      <li><strong style="color:var(--text)">Oscar Liang</strong> &mdash; Detailed technical reviews</li>
+      <li><strong style="color:var(--text)">Rotor Riot</strong> &mdash; Entertainment + education, largest FPV community channel</li>
+      <li><strong style="color:var(--text)">GreatScott!</strong> &mdash; Electronics-focused, popular 3D printed drone build video</li>
+      <li><strong style="color:var(--text)">Mr Steele</strong> &mdash; Freestyle inspiration</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Communities</h3>
+    <ul>
+      <li><strong style="color:var(--text)">r/fpv</strong>, <strong style="color:var(--text)">r/Multicopter</strong>, <strong style="color:var(--text)">r/drones</strong> &mdash; Reddit, very active</li>
+      <li><strong style="color:var(--text)">IntoFPV</strong> (intofpv.com) &mdash; Dedicated forum</li>
+      <li><strong style="color:var(--text)">RCGroups</strong> &mdash; Old-school but deep knowledge</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>For the Dad+Kid Project</h3>
+    <ul>
+      <li>Science Buddies has a structured drone frame project for kids</li>
+      <li>Rancho Labs "3D Printed Drone Project for Kids" step-by-step guide</li>
+      <li>Prusa Micro Drone guide for a gentle intro</li>
+      <li>Instructables "Super Simple 3D Printed Drone Build" &mdash; 10-step walkthrough</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- RECOMMENDATIONS -->
+<!-- ============================== -->
+<div class="section" id="recs">
+  <div class="section-header">
+    <span class="emoji">&#127919;</span>
+    <h2>Recommendations</h2>
+  </div>
+
+  <div class="card">
+    <h4>If you just want to try it</h4>
+    <p><strong style="color:var(--accent3)">Low Tier ($1,446).</strong> A1 Mini + PETG + analog. Get flying. If you love it, the radio, motors, FC, charger, and tools all carry forward &mdash; you'd only upgrade printer, goggles, and VTX later.</p>
+  </div>
+
+  <div class="card" style="border: 2px solid var(--accent);">
+    <h4>If you're fairly sure you'll stick with it</h4>
+    <p><strong style="color:var(--accent)">Medium Tier ($2,498).</strong> P1S + CF-PETG + Walksnail digital. This is the sweet spot. The P1S at $599 is a ridiculous deal and the printer alone future-proofs you. Walksnail 1080p is incredible value. Zorro radio is a workhorse. Won't feel limited for ages.</p>
+  </div>
+
+  <div class="card">
+    <h4>If you want the best from day one</h4>
+    <p><strong style="color:var(--accent2)">High Tier ($3,650-4,040).</strong> P1S + CF-Nylon + DJI or Walksnail Pro. Image quality and frame strength are unmatched. Walksnail Goggles X are more versatile (support multiple systems); DJI Goggles 3 have better image quality but lock you in.</p>
+  </div>
+
+  <div class="card">
+    <h4>For the 3D printed frame</h4>
+    <p>Start with PETG (Low) or CF-PETG (Medium). Print the GreatScott frame or Race Drone by Y3D. Cheap to replace when you crash. Once you've got the hang of it, upgrade to CF-Nylon (High). Use TPU for camera mounts and bumpers at every tier.</p>
+  </div>
+
+  <div class="card">
+    <h4>Before you fly the real thing</h4>
+    <p><strong style="color:var(--warn)">10-20 hours in VelociDrone or Liftoff. Non-negotiable.</strong> Manaia's already got DRL Simulator on Xbox &mdash; that's a great start.</p>
+  </div>
+
+  <div class="card">
+    <h4>Beginner tip</h4>
+    <p>If you've never soldered, buy the practice board ($8) and watch Joshua Bardwell's soldering tutorial before touching the FC. <strong style="color:var(--accent4)">Soldering is the #1 failure point for new builders.</strong></p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>Compiled March 2026. All prices AUD from Australian retailers.</p>
+  <p style="margin-top:4px">Sources: <a href="https://oscarliang.com" target="_blank">Oscar Liang</a>, <a href="https://fpvknowitall.com" target="_blank">Joshua Bardwell</a>, <a href="https://phaserfpv.com.au" target="_blank">Phaser FPV</a>, <a href="https://au.store.bambulab.com" target="_blank">Bambu Lab AU</a>, <a href="https://au.qidi3d.com" target="_blank">QIDI AU</a>, <a href="https://cubictech.com.au" target="_blank">Cubic Technology</a>, <a href="https://kingdom3d.com.au" target="_blank">Kingdom3D</a>, various GitHub/Printables/Thingiverse projects.</p>
+  <p style="margin-top:8px;color:var(--text-dim)">Dom + Manaia Project</p>
+</div>
+
+</div><!-- /container -->
+
+</body>
+</html>
