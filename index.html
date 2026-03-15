@@ -98,7 +98,7 @@
     background: var(--card-alt);
     color: var(--text);
     text-decoration: none;
-    padding: 6px 14px;
+    padding: 8px 16px;
     border-radius: 8px;
     font-size: 0.85em;
     border: 1px solid var(--border);
@@ -319,6 +319,55 @@
     .section-header h2 { font-size: 1.2em; }
     .tier-card .tier-price { font-size: 1.5em; }
     .tier-grid { grid-template-columns: 1fr; }
+    td:first-child, th:first-child {
+      white-space: nowrap;
+      min-width: 65px;
+    }
+  }
+
+  .back-to-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 44px;
+    height: 44px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 50%;
+    font-size: 1.3em;
+    font-weight: 800;
+    cursor: pointer;
+    z-index: 200;
+    opacity: 0;
+    transition: opacity 0.3s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .back-to-top.visible { opacity: 1; }
+  .back-to-top:hover { background: #33eeff; }
+
+  .section-nav {
+    text-align: center;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .section-nav a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.82em;
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .section-nav a:hover {
+    color: var(--accent);
+    border-color: var(--accent);
   }
 </style>
 </head>
@@ -360,7 +409,7 @@
 <div class="container">
 
 <!-- NAV -->
-<div class="nav">
+<nav class="nav" id="top">
   <h3>Jump To</h3>
   <div class="nav-links">
     <a href="#tiers">Build Tiers</a>
@@ -373,7 +422,7 @@
     <a href="#learning">Learning Resources</a>
     <a href="#recs">Recommendations</a>
   </div>
-</div>
+</nav>
 
 <!-- ============================== -->
 <!-- BUILD TIERS -->
@@ -733,6 +782,7 @@
       </table>
     </div>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -764,6 +814,7 @@
       </table>
     </div>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -869,6 +920,7 @@
       </table>
     </div>
   </details>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1028,6 +1080,7 @@
       <div class="info-box">A printed frame is 50&ndash;100% heavier. For freestyle and cruising, barely noticeable. For competitive racing, it matters. The advantage: snap an arm? Print another for 50 cents.</div>
     </div>
   </details>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1077,6 +1130,7 @@
       </div>
     </div>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1114,6 +1168,7 @@
     </table>
     <div class="info-box warn">Plug your radio TX into the PC via USB and practice. <strong>10-20 hours in a sim before the real thing = 73% fewer crashes.</strong> Seriously worth it.</div>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1159,6 +1214,7 @@
     </table>
     <div class="info-box success">Check Aussie stores before importing from the US &mdash; often match or beat import+shipping costs.</div>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1207,6 +1263,7 @@
       <li>Instructables "Super Simple 3D Printed Drone Build" &mdash; 10-step walkthrough</li>
     </ul>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
 
 <!-- ============================== -->
@@ -1247,7 +1304,11 @@
     <h4>Beginner tip</h4>
     <p>If you've never soldered, buy the practice board ($8) and watch Joshua Bardwell's soldering tutorial before touching the FC. <strong style="color:var(--accent4)">Soldering is the #1 failure point for new builders.</strong></p>
   </div>
+  <div class="section-nav"><a href="#top">&uarr; Back to nav</a></div>
 </div>
+
+
+</div><!-- /container -->
 
 <!-- FOOTER -->
 <div class="footer">
@@ -1256,7 +1317,13 @@
   <p style="margin-top:8px;color:var(--text-dim)">Dom + Manaia Project</p>
 </div>
 
-</div><!-- /container -->
+<a href="#top" class="back-to-top" id="backToTop" aria-label="Back to top">&uarr;</a>
+<script>
+const btn = document.getElementById('backToTop');
+window.addEventListener('scroll', () => {
+  btn.classList.toggle('visible', window.scrollY > 600);
+});
+</script>
 
 </body>
 </html>
